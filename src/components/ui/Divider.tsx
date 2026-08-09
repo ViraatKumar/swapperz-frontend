@@ -1,9 +1,9 @@
 export default function Divider({ label = 'or' }: { label?: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex-1 h-px bg-zinc-800" />
-      <span className="text-xs text-zinc-600">{label}</span>
-      <div className="flex-1 h-px bg-zinc-800" />
+    <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', margin: '1rem 0' }}>
+      <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--glass-border)' }} />
+      <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{label}</span>
+      <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--glass-border)' }} />
     </div>
   );
 }

@@ -31,39 +31,47 @@ function ResetPasswordForm() {
   // No token in URL
   if (!token) {
     return (
-      <div className="flex flex-col items-center gap-4 text-center py-4">
-        <div className="w-12 h-12 rounded-full bg-red-500/20 border border-red-500/30 flex items-center justify-center">
-          <svg className="w-6 h-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          </svg>
+      <div className="flex-center" style={{ minHeight: '100vh', padding: 'var(--spacing-4)' }}>
+        <div className="glass-panel animate-in" style={{ width: '100%', maxWidth: '440px', padding: 'var(--spacing-8)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textAlign: 'center', padding: '1rem 0' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(255,59,48,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg style={{ width: '24px', height: '24px', color: 'var(--error)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>Invalid reset link</h1>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
+                This link is missing the required token. Please request a new one.
+              </p>
+            </div>
+            <Link
+              href="/forgot-password"
+              style={{ fontSize: '0.875rem', color: 'var(--brand-primary)', fontWeight: 500, textDecoration: 'none' }}
+            >
+              Request a new reset link
+            </Link>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-bold mb-2">Invalid reset link</h1>
-          <p className="text-zinc-400 text-sm">
-            This link is missing the required token. Please request a new one.
-          </p>
-        </div>
-        <Link
-          href="/forgot-password"
-          className="text-sm text-violet-400 hover:text-violet-300 font-medium transition-colors"
-        >
-          Request a new reset link
-        </Link>
       </div>
     );
   }
 
   if (succeeded) {
     return (
-      <div className="flex flex-col items-center gap-4 text-center py-4">
-        <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-          <svg className="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-          </svg>
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold mb-2">Password reset!</h1>
-          <p className="text-zinc-400 text-sm">Redirecting you to sign in…</p>
+      <div className="flex-center" style={{ minHeight: '100vh', padding: 'var(--spacing-4)' }}>
+        <div className="glass-panel animate-in" style={{ width: '100%', maxWidth: '440px', padding: 'var(--spacing-8)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem', textAlign: 'center', padding: '1rem 0' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '50%', backgroundColor: 'rgba(52,199,89,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <svg style={{ width: '24px', height: '24px', color: 'var(--success)' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.5rem' }}>Password reset!</h1>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Redirecting you to sign in…</p>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -97,64 +105,66 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-1.5">Set a new password</h1>
-        <p className="text-zinc-400 text-sm">Choose a strong password for your account.</p>
-      </div>
+    <div className="flex-center" style={{ minHeight: '100vh', padding: 'var(--spacing-4)' }}>
+      <div className="glass-panel animate-in" style={{ width: '100%', maxWidth: '440px', padding: 'var(--spacing-8)' }}>
+        <div style={{ marginBottom: 'var(--spacing-6)' }}>
+          <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '0.375rem' }}>Set a new password</h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Choose a strong password for your account.</p>
+        </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <PasswordInput
-          label="New password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          placeholder="At least 8 characters"
-          required
-          minLength={8}
-          autoComplete="new-password"
-        />
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          <PasswordInput
+            label="New password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="At least 8 characters"
+            required
+            minLength={8}
+            autoComplete="new-password"
+          />
 
-        <PasswordInput
-          label="Confirm password"
-          value={confirmPassword}
-          onChange={(e) => {
-            setConfirmPassword(e.target.value);
-            if (confirmError) setConfirmError('');
-          }}
-          placeholder="••••••••"
-          required
-          autoComplete="new-password"
-          error={confirmError}
-        />
+          <PasswordInput
+            label="Confirm password"
+            value={confirmPassword}
+            onChange={(e) => {
+              setConfirmPassword(e.target.value);
+              if (confirmError) setConfirmError('');
+            }}
+            placeholder="••••••••"
+            required
+            autoComplete="new-password"
+            error={confirmError}
+          />
 
-        {error && (
-          <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5">
-            <p>{error}</p>
-            {error.includes('invalid or has expired') && (
-              <p className="mt-1">
-                <Link
-                  href="/forgot-password"
-                  className="text-violet-400 hover:text-violet-300 transition-colors underline underline-offset-2"
-                >
-                  Request a new reset link
-                </Link>
-              </p>
-            )}
-          </div>
-        )}
+          {error && (
+            <div className="error-text" style={{ padding: '0.5rem', background: 'rgba(255,59,48,0.1)', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(255,59,48,0.2)' }}>
+              <p>{error}</p>
+              {error.includes('invalid or has expired') && (
+                <p style={{ marginTop: '0.25rem' }}>
+                  <Link
+                    href="/forgot-password"
+                    style={{ color: 'var(--brand-primary)', textDecoration: 'underline' }}
+                  >
+                    Request a new reset link
+                  </Link>
+                </p>
+              )}
+            </div>
+          )}
 
-        <Button type="submit" size="lg" loading={isLoading} className="mt-1">
-          {isLoading ? 'Resetting…' : 'Reset Password'}
-        </Button>
-      </form>
+          <Button type="submit" size="lg" loading={isLoading} style={{ marginTop: '0.25rem' }}>
+            {isLoading ? 'Resetting…' : 'Reset Password'}
+          </Button>
+        </form>
 
-      <div className="pt-2 border-t border-zinc-800 text-center">
-        <Link
-          href="/login"
-          className="text-sm text-violet-400 hover:text-violet-300 font-medium transition-colors"
-        >
-          Back to sign in
-        </Link>
+        <div style={{ paddingTop: '0.5rem', borderTop: '1px solid var(--glass-border)', textAlign: 'center', marginTop: '1.5rem' }}>
+          <Link
+            href="/login"
+            style={{ fontSize: '0.875rem', color: 'var(--brand-primary)', fontWeight: 500, textDecoration: 'none' }}
+          >
+            Back to sign in
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -164,13 +174,17 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col gap-6">
-          <div className="h-8 w-48 bg-zinc-800 rounded-lg animate-pulse" />
-          <div className="h-4 w-64 bg-zinc-800 rounded animate-pulse" />
-          <div className="flex flex-col gap-4">
-            <div className="h-12 bg-zinc-900 border border-zinc-800 rounded-xl animate-pulse" />
-            <div className="h-12 bg-zinc-900 border border-zinc-800 rounded-xl animate-pulse" />
-            <div className="h-12 bg-violet-600/30 rounded-xl animate-pulse" />
+        <div className="flex-center" style={{ minHeight: '100vh', padding: 'var(--spacing-4)' }}>
+          <div className="glass-panel" style={{ width: '100%', maxWidth: '440px', padding: 'var(--spacing-8)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+              <div style={{ height: '2rem', width: '12rem', backgroundColor: 'var(--bg-surface-hover)', borderRadius: '0.5rem' }} />
+              <div style={{ height: '1rem', width: '16rem', backgroundColor: 'var(--bg-surface-hover)', borderRadius: '0.25rem' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <div style={{ height: '3rem', backgroundColor: 'var(--bg-surface-hover)', borderRadius: '0.75rem' }} />
+                <div style={{ height: '3rem', backgroundColor: 'var(--bg-surface-hover)', borderRadius: '0.75rem' }} />
+                <div style={{ height: '3rem', backgroundColor: 'var(--brand-primary-dim)', borderRadius: '0.75rem' }} />
+              </div>
+            </div>
           </div>
         </div>
       }

@@ -1,210 +1,477 @@
 import Link from 'next/link';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import GameCard from '@/components/GameCard';
-import { listings } from '@/lib/mockData';
+import VaultCard from '@/components/vault/VaultCard';
+import type { VaultEntry } from '@/types/vault';
 
-const howItWorks = [
+// Decorative marketing data for the landing shelves — not user data.
+const daysAgoIso = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
+const mockVault: VaultEntry[] = [
+  { user_game_id: "v-1",  title: 'Elden Ring: Shadow of the Erdtree',         platform: 'PlayStation 5',  cover_url: null, color_key: 'amber',    completion: 'IN_PROGRESS', favorite: true,  created_at: daysAgoIso(30) },
+  { user_game_id: "v-2",  title: 'Baldur’s Gate 3',                           platform: 'PC (Microsoft Windows)',          cover_url: null, color_key: 'ruby',     completion: 'COMPLETED',   favorite: true,  created_at: daysAgoIso(120) },
+  { user_game_id: "v-3",  title: 'Hollow Knight: Silksong',                   platform: 'Nintendo Switch',cover_url: null, color_key: 'teal',     completion: 'IN_PROGRESS', favorite: false, created_at: daysAgoIso(9) },
+  { user_game_id: "v-4",  title: 'Cyberpunk 2077: Phantom Liberty',           platform: 'PC (Microsoft Windows)',          cover_url: null, color_key: 'violet',   completion: 'COMPLETED',   favorite: true,  created_at: daysAgoIso(200) },
+  { user_game_id: "v-5",  title: 'The Legend of Zelda: Tears of the Kingdom', platform: 'Nintendo Switch',cover_url: null, color_key: 'emerald',  completion: 'COMPLETED',   favorite: true,  created_at: daysAgoIso(300) },
+  { user_game_id: "v-6",  title: 'Helldivers 2',                              platform: 'PlayStation 5',  cover_url: null, color_key: 'gold',     completion: 'IN_PROGRESS', favorite: false, created_at: daysAgoIso(45) },
+  { user_game_id: "v-7",  title: 'Starfield',                                 platform: 'Xbox Series X|S',    cover_url: null, color_key: 'indigo',   completion: 'ABANDONED',   favorite: false, created_at: daysAgoIso(240) },
+  { user_game_id: "v-8",  title: 'Hades II',                                  platform: 'PC (Microsoft Windows)',          cover_url: null, color_key: 'plum',     completion: 'COMPLETED',   favorite: true,  created_at: daysAgoIso(50) },
+  { user_game_id: "v-9",  title: 'Sea of Stars',                              platform: 'Nintendo Switch',cover_url: null, color_key: 'cyan',     completion: 'NOT_STARTED', favorite: false, created_at: daysAgoIso(15) },
+  { user_game_id: "v-10", title: 'Balatro',                                   platform: 'PC (Microsoft Windows)',          cover_url: null, color_key: 'rose',     completion: 'IN_PROGRESS', favorite: true,  created_at: daysAgoIso(70) },
+];
+
+const HOW_IT_WORKS = [
   {
     step: '01',
-    icon: '📤',
-    title: 'List Your Games',
-    description:
-      "Add games you're done with to your profile. Set whether you want to trade, rent them out, or sell.",
+    title: 'Create your account',
+    body: 'Sign up in seconds. Your vault is yours forever — bring games from any platform.',
   },
   {
     step: '02',
-    icon: '🔍',
-    title: 'Browse & Match',
-    description:
-      'Browse thousands of listings from gamers near you. Filter by platform, listing type, and condition.',
+    title: 'Build your vault',
+    body: 'Catalog every game you own. Track hours, rate them, mark favorites, add personal notes.',
   },
   {
     step: '03',
-    icon: '🎮',
-    title: 'Trade, Rent, or Buy',
-    description:
-      'Connect with the other gamer, agree on terms, and make the exchange. Simple as that.',
+    title: 'Showcase & discover',
+    body: 'Share your public vault. Explore other collectors. Find your next obsession.',
   },
 ];
 
-const stats = [
-  { value: '2,400+', label: 'Games Listed' },
-  { value: '1,800+', label: 'Active Traders' },
-  { value: '$180K', label: 'Saved by Gamers' },
+const HIGHLIGHTS = [
+  { label: 'Every platform', body: 'PlayStation, Xbox, Nintendo, Steam, Epic, GOG — all in one place.' },
+  { label: 'Rich metadata', body: 'Cover art, editions, tags, completion status, playtime, ratings.' },
+  { label: 'Beautiful by default', body: 'A vault worth showing off — no configuration needed.' },
+  { label: 'Discover collectors', body: 'Find gamers with taste that matches yours. Learn what to play next.' },
 ];
 
-export default function Home() {
-  const featured = listings.slice(0, 6);
+export default function LandingPage() {
+  const featured = mockVault.slice(0, 8);
+  const shelf1 = mockVault.slice(0, 5);
+  const shelf2 = mockVault.slice(5, 10);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50">
-      <Navbar />
+    <div style={{ paddingBottom: 'var(--s-20)' }}>
+      {/* ───────── Hero ───────── */}
+      <section
+        style={{
+          position: 'relative',
+          padding: 'var(--s-20) var(--s-6) var(--s-16)',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background:
+              'radial-gradient(1200px 700px at 20% 0%, rgba(167,139,250,0.28), transparent 60%), radial-gradient(900px 600px at 90% 20%, rgba(245,158,11,0.14), transparent 60%)',
+            pointerEvents: 'none',
+          }}
+        />
 
-      {/* Hero */}
-      <section className="relative pt-32 pb-24 px-4 overflow-hidden">
-        {/* Background glow */}
-        <div className="absolute inset-0 bg-gradient-to-b from-violet-950/20 via-zinc-950 to-zinc-950 pointer-events-none" />
-        <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative max-w-4xl mx-auto text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-violet-500/10 border border-violet-500/20 rounded-full px-4 py-1.5 text-sm text-violet-400 mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse" />
-            Now live — join 2,400+ gamers
+        <div className="container" style={{ position: 'relative', textAlign: 'center' }}>
+          <div
+            className="animate-in"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '6px 14px',
+              borderRadius: 'var(--r-full)',
+              background: 'var(--vault-accent-dim)',
+              border: '1px solid var(--vault-line-accent)',
+              fontSize: 'var(--fs-xs)',
+              color: 'var(--vault-accent)',
+              marginBottom: 'var(--s-6)',
+              letterSpacing: '0.02em',
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: '50%',
+                background: 'var(--vault-accent)',
+                boxShadow: '0 0 8px var(--vault-accent)',
+              }}
+            />
+            The digital game vault, reimagined
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
-            Stop Paying Full Price
+          <h1
+            className="animate-rise"
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontSize: 'clamp(3rem, 8vw + 1rem, 6rem)',
+              fontWeight: 600,
+              letterSpacing: '-0.045em',
+              lineHeight: 0.95,
+              margin: '0 auto var(--s-6)',
+              maxWidth: 980,
+            }}
+          >
+            Every game you own.
             <br />
-            <span className="text-violet-400">For Games</span>
+            <span className="text-gradient">Beautifully catalogued.</span>
           </h1>
 
-          <p className="text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Trade, rent, or buy used physical games from fellow gamers. Save money, play more, and
-            let your collection work for you.
+          <p
+            className="animate-rise delay-100"
+            style={{
+              fontSize: 'clamp(1rem, 1vw + 0.75rem, 1.375rem)',
+              color: 'var(--vault-text-dim)',
+              maxWidth: 640,
+              margin: '0 auto var(--s-8)',
+              lineHeight: 1.5,
+            }}
+          >
+            Build the ultimate digital collection. Track every platform,
+            every hour, every playthrough. Showcase it to the world.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/browse"
-              className="bg-violet-600 hover:bg-violet-500 text-white font-semibold px-8 py-4 rounded-xl transition-colors text-lg"
-            >
-              Browse Games
+          <div
+            className="animate-rise delay-200"
+            style={{
+              display: 'flex',
+              gap: 12,
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
+            <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none' }}>
+              Start your vault — free
             </Link>
-            <Link
-              href="/list"
-              className="bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold px-8 py-4 rounded-xl transition-colors text-lg border border-zinc-700"
-            >
-              List a Game
+            <Link href="/browse" className="btn btn-secondary btn-lg" style={{ textDecoration: 'none' }}>
+              Explore games
             </Link>
           </div>
 
-          {/* Stats */}
-          <div className="mt-16 grid grid-cols-3 gap-6 max-w-sm mx-auto sm:max-w-md">
-            {stats.map(({ value, label }) => (
-              <div key={label}>
-                <div className="text-2xl sm:text-3xl font-bold text-zinc-50">{value}</div>
-                <div className="text-xs sm:text-sm text-zinc-500 mt-0.5">{label}</div>
-              </div>
-            ))}
+          {/* Trust strip */}
+          <div
+            className="animate-in delay-300"
+            style={{
+              marginTop: 'var(--s-12)',
+              display: 'flex',
+              gap: 'var(--s-8)',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              opacity: 0.75,
+              fontSize: 'var(--fs-xs)',
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: 'var(--vault-text-mute)',
+              fontFamily: 'var(--font-mono)',
+            }}
+          >
+            <span>Steam</span><span>·</span>
+            <span>PlayStation</span><span>·</span>
+            <span>Xbox</span><span>·</span>
+            <span>Nintendo</span><span>·</span>
+            <span>Epic</span><span>·</span>
+            <span>GOG</span>
+          </div>
+        </div>
+
+        {/* Floating card preview */}
+        <div
+          aria-hidden
+          className="animate-rise delay-400"
+          style={{
+            position: 'relative',
+            maxWidth: 1180,
+            margin: 'var(--s-16) auto 0',
+            padding: '0 var(--s-6)',
+          }}
+        >
+          <div
+            className="surface-elev"
+            style={{
+              padding: 'var(--s-6)',
+              borderRadius: 'var(--r-xl)',
+              background:
+                'linear-gradient(180deg, rgba(255,255,255,0.03), transparent), var(--vault-bg-elev-1)',
+              overflow: 'hidden',
+              position: 'relative',
+            }}
+          >
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: `repeat(${featured.length}, minmax(140px, 1fr))`,
+                gap: 'var(--s-4)',
+              }}
+            >
+              {featured.map((entry, i) => (
+                <div
+                  key={entry.user_game_id}
+                  className="animate-rise"
+                  style={{ animationDelay: `${500 + i * 60}ms` }}
+                >
+                  <VaultCard entry={entry} index={i} />
+                </div>
+              ))}
+            </div>
+            {/* fade bottom */}
+            <div
+              aria-hidden
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 80,
+                background: 'linear-gradient(180deg, transparent, var(--vault-bg-elev-1))',
+                pointerEvents: 'none',
+              }}
+            />
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-20 px-4 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-4">How It Works</h2>
-            <p className="text-zinc-400 text-lg">Three simple steps to start saving</p>
+      {/* ───────── How it works ───────── */}
+      <section style={{ padding: 'var(--s-20) var(--s-6)', borderTop: '1px solid var(--vault-line)' }}>
+        <div className="container">
+          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto var(--s-12)' }}>
+            <span className="eyebrow">How it works</span>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(2rem, 3vw + 1rem, 3.5rem)',
+                fontWeight: 600,
+                letterSpacing: '-0.03em',
+                margin: '12px 0',
+              }}
+            >
+              Three steps to your vault
+            </h2>
+            <p style={{ color: 'var(--vault-text-dim)', fontSize: 'var(--fs-md)' }}>
+              No spreadsheets. No mess. Just a beautiful, personal catalog.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {howItWorks.map((item) => (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 'var(--s-5)',
+            }}
+          >
+            {HOW_IT_WORKS.map((item, i) => (
               <div
                 key={item.step}
-                className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 relative overflow-hidden"
+                className="animate-rise"
+                style={{
+                  animationDelay: `${i * 100}ms`,
+                  padding: 'var(--s-6)',
+                  borderRadius: 'var(--r-lg)',
+                  background: 'var(--vault-bg-elev-1)',
+                  border: '1px solid var(--vault-line)',
+                  position: 'relative',
+                  overflow: 'hidden',
+                }}
               >
-                <div className="absolute top-4 right-5 text-5xl font-bold text-zinc-800 select-none">
+                <div
+                  aria-hidden
+                  style={{
+                    position: 'absolute',
+                    top: 10,
+                    right: 18,
+                    fontFamily: 'var(--font-display)',
+                    fontSize: '5rem',
+                    fontWeight: 700,
+                    color: 'rgba(167, 139, 250, 0.07)',
+                    letterSpacing: '-0.05em',
+                    userSelect: 'none',
+                  }}
+                >
                   {item.step}
                 </div>
-                <div className="text-3xl mb-4">{item.icon}</div>
-                <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
-                <p className="text-zinc-400 leading-relaxed text-sm">{item.description}</p>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: 'var(--fs-xs)',
+                    color: 'var(--vault-accent)',
+                    letterSpacing: '0.14em',
+                    marginBottom: 12,
+                  }}
+                >
+                  STEP {item.step}
+                </div>
+                <h3
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontSize: 'var(--fs-xl)',
+                    fontWeight: 600,
+                    marginBottom: 10,
+                    color: 'var(--vault-text)',
+                  }}
+                >
+                  {item.title}
+                </h3>
+                <p style={{ color: 'var(--vault-text-dim)', lineHeight: 1.55, fontSize: 'var(--fs-sm)' }}>
+                  {item.body}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Featured Listings */}
-      <section className="py-20 px-4 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-end justify-between mb-10">
+      {/* ───────── Highlights ───────── */}
+      <section style={{ padding: 'var(--s-16) var(--s-6)', borderTop: '1px solid var(--vault-line)' }}>
+        <div className="container">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: 'var(--s-4)',
+            }}
+          >
+            {HIGHLIGHTS.map((h) => (
+              <div
+                key={h.label}
+                style={{
+                  padding: 'var(--s-5)',
+                  borderRadius: 'var(--r-lg)',
+                  borderTop: '1px solid var(--vault-line-accent)',
+                  background: 'linear-gradient(180deg, rgba(167,139,250,0.05), transparent 40%)',
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 600,
+                    fontSize: 'var(--fs-md)',
+                    color: 'var(--vault-text)',
+                    marginBottom: 8,
+                  }}
+                >
+                  {h.label}
+                </div>
+                <p style={{ color: 'var(--vault-text-dim)', fontSize: 'var(--fs-sm)', lineHeight: 1.5 }}>
+                  {h.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Community shelf preview ───────── */}
+      <section style={{ padding: 'var(--s-16) var(--s-6)', borderTop: '1px solid var(--vault-line)' }}>
+        <div className="container">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              marginBottom: 'var(--s-6)',
+              flexWrap: 'wrap',
+              gap: 12,
+            }}
+          >
             <div>
-              <h2 className="text-3xl sm:text-4xl font-bold mb-1">Recently Listed</h2>
-              <p className="text-zinc-400">Fresh games from the community</p>
+              <span className="eyebrow">In the community</span>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 'var(--fs-2xl)',
+                  fontWeight: 600,
+                  margin: '8px 0 0',
+                }}
+              >
+                What collectors are loving
+              </h2>
             </div>
             <Link
-              href="/browse"
-              className="text-violet-400 hover:text-violet-300 font-medium transition-colors text-sm hidden sm:block"
+              href="/discover"
+              style={{ fontSize: 'var(--fs-sm)', color: 'var(--vault-accent)', textDecoration: 'none', fontWeight: 500 }}
             >
-              View all →
+              Discover collectors →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featured.map((listing) => (
-              <GameCard key={listing.id} listing={listing} />
-            ))}
-          </div>
-
-          <div className="mt-8 text-center sm:hidden">
-            <Link
-              href="/browse"
-              className="text-violet-400 hover:text-violet-300 font-medium transition-colors"
-            >
-              View all listings →
-            </Link>
+          <div style={{ display: 'grid', gap: 'var(--s-6)' }}>
+            <FakeShelf label="@fromsoftfan · Souls masters" entries={shelf1} />
+            <FakeShelf label="@switch_only · Nintendo devotee" entries={shelf2} />
           </div>
         </div>
       </section>
 
-      {/* Why Physical Games? */}
-      <section className="py-20 px-4 border-t border-zinc-800/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              {
-                icon: '💸',
-                title: 'Save Big',
-                description:
-                  'Get games at 40–70% off retail. Pay only for the time you actually play.',
-              },
-              {
-                icon: '♻️',
-                title: 'Trade Freely',
-                description:
-                  "Finished a game? Trade it for your next one instead of letting it collect dust on a shelf.",
-              },
-              {
-                icon: '🤝',
-                title: 'Community First',
-                description:
-                  'Every transaction is gamer-to-gamer. No middleman markups, no subscription fees.',
-              },
-            ].map((item) => (
-              <div key={item.title} className="flex gap-4 p-6 bg-zinc-900/50 rounded-2xl border border-zinc-800/50">
-                <div className="text-2xl shrink-0">{item.icon}</div>
-                <div>
-                  <h3 className="font-semibold mb-1">{item.title}</h3>
-                  <p className="text-zinc-400 text-sm leading-relaxed">{item.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Banner */}
-      <section className="px-4 pb-16">
-        <div className="max-w-4xl mx-auto bg-gradient-to-br from-violet-950 to-violet-900 border border-violet-800/50 rounded-2xl p-8 sm:p-12 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold mb-4">Got games collecting dust?</h2>
-          <p className="text-violet-200/70 mb-8 text-lg max-w-xl mx-auto">
-            Turn your shelf into savings. List your physical games in under 2 minutes and start
-            earning today.
-          </p>
-          <Link
-            href="/list"
-            className="inline-block bg-white text-violet-900 font-bold px-8 py-4 rounded-xl hover:bg-violet-50 transition-colors text-lg"
+      {/* ───────── CTA ───────── */}
+      <section style={{ padding: 'var(--s-16) var(--s-6)' }}>
+        <div className="container">
+          <div
+            className="surface-elev"
+            style={{
+              padding: 'var(--s-16) var(--s-8)',
+              textAlign: 'center',
+              borderRadius: 'var(--r-xl)',
+              background:
+                'radial-gradient(600px 300px at 50% 0%, rgba(167,139,250,0.28), transparent 65%), linear-gradient(180deg, var(--vault-bg-elev-2), var(--vault-bg-elev-1))',
+              position: 'relative',
+              overflow: 'hidden',
+            }}
           >
-            List Your First Game
-          </Link>
+            <h2
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: 'clamp(2rem, 3vw + 1rem, 3.25rem)',
+                fontWeight: 600,
+                letterSpacing: '-0.03em',
+                marginBottom: 12,
+              }}
+            >
+              Ready to build your vault?
+            </h2>
+            <p
+              style={{
+                maxWidth: 480,
+                margin: '0 auto var(--s-8)',
+                color: 'var(--vault-text-dim)',
+                fontSize: 'var(--fs-md)',
+              }}
+            >
+              It takes less than a minute to sign up. Add your first game before your coffee gets cold.
+            </p>
+            <Link href="/signup" className="btn btn-primary btn-lg" style={{ textDecoration: 'none' }}>
+              Create my vault
+            </Link>
+          </div>
         </div>
       </section>
+    </div>
+  );
+}
 
-      <Footer />
+function FakeShelf({ label, entries }: { label: string; entries: VaultEntry[] }) {
+  return (
+    <div
+      style={{
+        padding: 'var(--s-4) var(--s-5)',
+        border: '1px solid var(--vault-line)',
+        borderRadius: 'var(--r-lg)',
+        background: 'var(--vault-bg-elev-1)',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--vault-text-dim)', fontFamily: 'var(--font-mono)' }}>
+          {label}
+        </span>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--vault-text-mute)' }}>
+          {entries.length} shown
+        </span>
+      </div>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${entries.length}, minmax(120px, 1fr))`,
+          gap: 'var(--s-3)',
+        }}
+      >
+        {entries.map((e, i) => (
+          <VaultCard key={e.user_game_id} entry={e} index={i} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -20,37 +20,35 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     const inputId = externalId ?? autoId;
 
     return (
-      <div className={containerClassName}>
+      <div className={containerClassName} style={{ marginBottom: '1rem' }}>
         {(label || hint) && (
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex-between">
             {label && (
-              <label htmlFor={inputId} className="block text-sm font-medium text-zinc-300">
+              <label htmlFor={inputId} className="form-label" style={{ marginBottom: 0 }}>
                 {label}
               </label>
             )}
-            {hint && <div className="text-xs">{hint}</div>}
+            {hint && <div style={{ fontSize: '0.75rem' }}>{hint}</div>}
           </div>
         )}
-        <div className="relative">
+        <div style={{ position: 'relative', marginTop: '0.25rem' }}>
           <input
             ref={ref}
             id={inputId}
-            className={`w-full bg-zinc-900 border ${
-              error
-                ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
-                : 'border-zinc-800 focus:border-violet-600 focus:ring-violet-600/30'
-            } rounded-xl px-4 py-3 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:ring-1 transition-colors text-sm ${
-              suffix ? 'pr-10' : ''
-            } ${className}`}
+            className={`input-field ${className}`}
+            style={{ 
+              borderColor: error ? 'var(--error)' : undefined, 
+              paddingRight: suffix ? '2.5rem' : undefined 
+            }}
             {...props}
           />
           {suffix && (
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+            <div style={{ position: 'absolute', right: '0.75rem', top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center' }}>
               {suffix}
             </div>
           )}
         </div>
-        {error && error.trim() && <p className="mt-1 text-xs text-red-400">{error}</p>}
+        {error && error.trim() && <p className="error-text">{error}</p>}
       </div>
     );
   }

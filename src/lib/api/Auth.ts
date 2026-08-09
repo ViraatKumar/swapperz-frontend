@@ -60,11 +60,11 @@ export async function signup(
 
 /** Returns true if the username is already taken. */
 export async function checkUsernameExists(username: string): Promise<boolean> {
-  const { data } = await api.get<{ payload: boolean }>(
+  const { data } = await api.get<boolean>(
     `${AUTH_BASE}/username-exists`,
     { params: { username } }
   );
-  return data.payload;
+  return data;
 }
 
 export async function logout(): Promise<void> {

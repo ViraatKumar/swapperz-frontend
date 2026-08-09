@@ -11,8 +11,9 @@ interface PasswordInputProps extends Omit<React.InputHTMLAttributes<HTMLInputEle
 }
 
 function EyeIcon({ open }: { open: boolean }) {
+  const iconStyle = { width: '1rem', height: '1rem' };
   return open ? (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg style={iconStyle} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -21,7 +22,7 @@ function EyeIcon({ open }: { open: boolean }) {
       />
     </svg>
   ) : (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg style={iconStyle} fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -47,7 +48,7 @@ const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         type="button"
         onClick={() => setShow((v) => !v)}
         aria-label={show ? 'Hide password' : 'Show password'}
-        className="text-zinc-500 hover:text-zinc-300 transition-colors"
+        style={{ color: 'var(--text-muted)', cursor: 'pointer', background: 'none', border: 'none' }}
       >
         <EyeIcon open={show} />
       </button>

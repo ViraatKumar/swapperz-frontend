@@ -1,174 +1,203 @@
-'use client';
+"use client";
 
-import { useState, useMemo } from 'react';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import GameCard from '@/components/GameCard';
-import { listings, Platform, ListingType, Condition } from '@/lib/mockData';
+import { useState, useEffect, useCallback, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import Footer from "@/components/layout/Footer";
+import ListingCard from "@/components/listings/ListingCard";
+import { getListings } from "@/lib/api/Listings";
+import { getPlatforms } from "@/lib/api/GameData";
+import { Listing, PaginatedResponse } from "@/types";
 
-const platforms: Platform[] = ['PS5', 'PS4', 'Xbox Series X', 'Xbox One', 'Nintendo Switch', 'PC'];
-const types: ListingType[] = ['trade', 'rent', 'sell'];
-const conditions: Condition[] = ['Like New', 'Good', 'Fair'];
+const OFFER_TYPES = ["TRADE", "RENT", "SELL"] as const;
+type OfferType = (typeof OFFER_TYPES)[number];
 
-type SortOption = 'newest' | 'price-asc' | 'price-desc';
+const PAGE_SIZE = 12;
 
-function toggle<T>(arr: T[], item: T): T[] {
-  return arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item];
-}
+function BrowseContent() {
+  const searchParams = useSearchParams();
+  const gameIdParam = searchParams.get("gameId");
 
-const typeActiveStyles: Record<ListingType, string> = {
-  trade: 'bg-violet-600 border-violet-600 text-white',
-  rent: 'bg-amber-600 border-amber-600 text-white',
-  sell: 'bg-emerald-600 border-emerald-600 text-white',
-};
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  const [selectedPlatform, setSelectedPlatform] = useState("");
+  const [selectedType, setSelectedType] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [page, setPage] = useState(0);
 
-export default function BrowsePage() {
-  const [search, setSearch] = useState('');
-  const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>([]);
-  const [selectedTypes, setSelectedTypes] = useState<ListingType[]>([]);
-  const [selectedConditions, setSelectedConditions] = useState<Condition[]>([]);
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [result, setResult] = useState<PaginatedResponse<Listing> | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  // Load platforms for filter pills
+  useEffect(() => {
+    getPlatforms()
+      .then(setPlatforms)
+      .catch(() => {
+        // Use fallback platform list if API fails
+        setPlatforms([
+          "PLAYSTATION_5",
+          "PLAYSTATION_4",
+          "XBOX_SERIES_X_S",
+          "XBOX_ONE",
+          "NINTENDO_SWITCH",
+          "PC_WINDOWS",
+        ]);
+      });
+  }, []);
+
+  const fetchListings = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError("");
+    try {
+      const params: Parameters<typeof getListings>[0] = {
+        page,
+        size: PAGE_SIZE,
+      };
+      if (gameIdParam) params.gameId = parseInt(gameIdParam, 10);
+      if (selectedPlatform) params.platform = selectedPlatform;
+      if (selectedType) params.listingType = selectedType;
+      if (maxPrice && !isNaN(parseFloat(maxPrice)))
+        params.maxPrice = parseFloat(maxPrice);
+
+      const data = await getListings(params);
+      setResult(data);
+    } catch {
+      setLoadError("Failed to load listings. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [page, selectedPlatform, selectedType, maxPrice, gameIdParam]);
+
+  // Fetch whenever filters or page change
+  useEffect(() => {
+    void fetchListings();
+  }, [fetchListings]);
+
+  // Reset to page 0 when filters change
+  function handlePlatformFilter(p: string) {
+    setSelectedPlatform((prev) => (prev === p ? "" : p));
+    setPage(0);
+  }
+
+  function handleTypeFilter(t: string) {
+    setSelectedType((prev) => (prev === t ? "" : t));
+    setPage(0);
+  }
+
+  function handleMaxPriceChange(val: string) {
+    setMaxPrice(val);
+    setPage(0);
+  }
+
+  function clearAll() {
+    setSelectedPlatform("");
+    setSelectedType("");
+    setMaxPrice("");
+    setPage(0);
+  }
 
   const hasFilters =
-    search.length > 0 ||
-    selectedPlatforms.length > 0 ||
-    selectedTypes.length > 0 ||
-    selectedConditions.length > 0;
+    selectedPlatform !== "" || selectedType !== "" || maxPrice !== "";
+  const listings = result?.content ?? [];
+  const totalPages = result?.total_pages ?? 0;
 
-  const clearAll = () => {
-    setSearch('');
-    setSelectedPlatforms([]);
-    setSelectedTypes([]);
-    setSelectedConditions([]);
-  };
-
-  const filtered = useMemo(() => {
-    return listings
-      .filter((l) => {
-        if (
-          search &&
-          !l.title.toLowerCase().includes(search.toLowerCase()) &&
-          !l.platform.toLowerCase().includes(search.toLowerCase()) &&
-          !l.genre.toLowerCase().includes(search.toLowerCase())
-        )
-          return false;
-        if (selectedPlatforms.length && !selectedPlatforms.includes(l.platform)) return false;
-        if (selectedTypes.length && !l.types.some((t) => selectedTypes.includes(t))) return false;
-        if (selectedConditions.length && !selectedConditions.includes(l.condition)) return false;
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'newest') return a.postedDaysAgo - b.postedDaysAgo;
-        const aPrice = a.sellPrice ?? a.rentPerWeek ?? 0;
-        const bPrice = b.sellPrice ?? b.rentPerWeek ?? 0;
-        return sortBy === 'price-asc' ? aPrice - bPrice : bPrice - aPrice;
-      });
-  }, [search, selectedPlatforms, selectedTypes, selectedConditions, sortBy]);
+  function formatPlatformLabel(p: string): string {
+    return p
+      .replace(/_/g, " ")
+      .split(" ")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(" ");
+  }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-50">
-      <Navbar />
-
-      <main className="pt-24 pb-16 px-4">
-        <div className="max-w-7xl mx-auto">
+    <div style={{ minHeight: "100vh", position: "relative" }}>
+      <main style={{ paddingTop: "8rem", paddingBottom: "4rem", paddingLeft: "1rem", paddingRight: "1rem" }}>
+        <div style={{ maxWidth: "80rem", margin: "0 auto" }}>
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-1">Browse Games</h1>
-            <p className="text-zinc-400">
-              {filtered.length} listing{filtered.length !== 1 ? 's' : ''} available
-            </p>
+          <div style={{ marginBottom: "2rem" }}>
+            <h1 style={{ fontSize: "2.25rem", fontWeight: 700, marginBottom: "0.25rem", color: "var(--text-primary)" }}>Browse Games</h1>
+            {result && !isLoading && (
+              <p style={{ color: "var(--text-secondary)" }}>
+                {result.total_elements} listing{result.total_elements !== 1 ? "s" : ""} available
+              </p>
+            )}
           </div>
 
-          {/* Search + Sort */}
-          <div className="flex flex-col sm:flex-row gap-3 mb-5">
-            <div className="relative flex-1">
+          {/* Search + max price filter */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem", marginBottom: "1.25rem" }}>
+            <div style={{ position: "relative", flex: 1 }}>
               <svg
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none"
+                style={{ position: "absolute", left: "1rem", top: "50%", transform: "translateY(-50%)", width: "1rem", height: "1rem", color: "var(--text-muted)", pointerEvents: "none" }}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input
-                type="text"
-                placeholder="Search by title, platform, or genre..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-9 pr-4 py-3 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-600 focus:ring-1 focus:ring-violet-600/30 transition-colors text-sm"
+                type="number"
+                min="0"
+                placeholder="Max price ($)"
+                value={maxPrice}
+                onChange={(e) => handleMaxPriceChange(e.target.value)}
+                className="input-field"
+                style={{ paddingLeft: "2.75rem", width: "100%", maxWidth: "20rem" }}
               />
             </div>
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-zinc-300 focus:outline-none focus:border-violet-600 transition-colors sm:w-48 cursor-pointer text-sm appearance-none"
-            >
-              <option value="newest">Newest First</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-            </select>
           </div>
 
           {/* Filters */}
-          <div className="flex flex-wrap items-center gap-2 mb-8">
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", marginBottom: "2rem" }}>
             {/* Platform pills */}
             {platforms.map((p) => (
               <button
                 key={p}
-                onClick={() => setSelectedPlatforms(toggle(selectedPlatforms, p))}
-                className={`text-xs sm:text-sm px-3 py-1.5 rounded-full border font-medium transition-colors ${
-                  selectedPlatforms.includes(p)
-                    ? 'bg-violet-600 border-violet-600 text-white'
-                    : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'
-                }`}
+                onClick={() => handlePlatformFilter(p)}
+                style={{
+                  fontSize: "0.875rem",
+                  padding: "0.375rem 0.75rem",
+                  borderRadius: "9999px",
+                  fontWeight: 500,
+                  transition: "all 0.2s",
+                  border: selectedPlatform === p ? "1px solid var(--brand-primary)" : "1px solid var(--glass-border)",
+                  backgroundColor: selectedPlatform === p ? "rgba(0, 255, 255, 0.1)" : "rgba(255, 255, 255, 0.05)",
+                  color: selectedPlatform === p ? "var(--brand-primary)" : "var(--text-secondary)",
+                  cursor: "pointer"
+                }}
               >
-                {p}
+                {formatPlatformLabel(p)}
               </button>
             ))}
 
-            <div className="w-px h-5 bg-zinc-700 hidden sm:block" />
+            {platforms.length > 0 && (
+              <div style={{ width: "1px", height: "1.25rem", backgroundColor: "var(--glass-border)", margin: "0 0.5rem" }} />
+            )}
 
-            {/* Type pills */}
-            {types.map((t) => (
+            {/* Offer type pills */}
+            {OFFER_TYPES.map((t) => (
               <button
                 key={t}
-                onClick={() => setSelectedTypes(toggle(selectedTypes, t))}
-                className={`text-xs sm:text-sm px-3 py-1.5 rounded-full border font-medium capitalize transition-colors ${
-                  selectedTypes.includes(t)
-                    ? typeActiveStyles[t]
-                    : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'
-                }`}
+                onClick={() => handleTypeFilter(t)}
+                style={{
+                  fontSize: "0.875rem",
+                  padding: "0.375rem 0.75rem",
+                  borderRadius: "9999px",
+                  fontWeight: 500,
+                  textTransform: "capitalize",
+                  transition: "all 0.2s",
+                  border: selectedType === t ? "1px solid var(--brand-primary)" : "1px solid var(--glass-border)",
+                  backgroundColor: selectedType === t ? "rgba(0, 255, 255, 0.1)" : "rgba(255, 255, 255, 0.05)",
+                  color: selectedType === t ? "var(--brand-primary)" : "var(--text-secondary)",
+                  cursor: "pointer"
+                }}
               >
-                {t}
-              </button>
-            ))}
-
-            <div className="w-px h-5 bg-zinc-700 hidden sm:block" />
-
-            {/* Condition pills */}
-            {conditions.map((c) => (
-              <button
-                key={c}
-                onClick={() => setSelectedConditions(toggle(selectedConditions, c))}
-                className={`text-xs sm:text-sm px-3 py-1.5 rounded-full border font-medium transition-colors ${
-                  selectedConditions.includes(c)
-                    ? 'bg-zinc-500 border-zinc-500 text-white'
-                    : 'bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500 hover:text-zinc-200'
-                }`}
-              >
-                {c}
+                {t.charAt(0) + t.slice(1).toLowerCase()}
               </button>
             ))}
 
             {hasFilters && (
               <button
                 onClick={clearAll}
-                className="text-xs sm:text-sm px-3 py-1.5 text-zinc-500 hover:text-zinc-300 transition-colors ml-1"
+                style={{ fontSize: "0.875rem", padding: "0.375rem 0.75rem", color: "var(--text-muted)", cursor: "pointer", background: "none", border: "none" }}
               >
                 Clear all
               </button>
@@ -176,29 +205,104 @@ export default function BrowsePage() {
           </div>
 
           {/* Results */}
-          {filtered.length === 0 ? (
-            <div className="text-center py-24">
-              <div className="text-5xl mb-4">🎮</div>
-              <p className="text-zinc-300 text-xl font-semibold mb-2">No listings found</p>
-              <p className="text-zinc-500 mb-6">Try adjusting your filters or search terms.</p>
+          {loadError && (
+            <div style={{ textAlign: "center", padding: "3rem 0" }}>
+              <p style={{ color: "#ef4444", fontSize: "0.875rem", marginBottom: "1rem" }}>{loadError}</p>
               <button
-                onClick={clearAll}
-                className="text-violet-400 hover:text-violet-300 transition-colors font-medium"
+                onClick={() => void fetchListings()}
+                style={{ color: "var(--brand-primary)", fontWeight: 500, fontSize: "0.875rem", background: "none", border: "none", cursor: "pointer" }}
               >
-                Clear all filters
+                Try again
               </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filtered.map((listing) => (
-                <GameCard key={listing.id} listing={listing} />
+          )}
+
+          {isLoading && !loadError && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem" }}>
+              {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                <div key={i} className="glass-panel" style={{ height: "16rem", animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }} />
               ))}
             </div>
+          )}
+
+          {!isLoading && !loadError && listings.length === 0 && (
+            <div style={{ textAlign: "center", padding: "6rem 0" }}>
+              <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>🎮</div>
+              <p style={{ color: "var(--text-primary)", fontSize: "1.25rem", fontWeight: 600, marginBottom: "0.5rem" }}>
+                No listings found
+              </p>
+              <p style={{ color: "var(--text-muted)", marginBottom: "1.5rem" }}>Try adjusting your filters.</p>
+              {hasFilters && (
+                <button
+                  onClick={clearAll}
+                  style={{ color: "var(--brand-primary)", fontWeight: 500, background: "none", border: "none", cursor: "pointer" }}
+                >
+                  Clear all filters
+                </button>
+              )}
+            </div>
+          )}
+
+          {!isLoading && !loadError && listings.length > 0 && (
+            <>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem" }}>
+                {listings.map((listing) => (
+                  <ListingCard key={listing.listing_id} listing={listing} />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "1rem", marginTop: "2.5rem" }}>
+                  <button
+                    onClick={() => setPage((p) => Math.max(0, p - 1))}
+                    disabled={page === 0}
+                    className="btn btn-secondary"
+                    style={{ opacity: page === 0 ? 0.4 : 1, cursor: page === 0 ? "not-allowed" : "pointer" }}
+                  >
+                    Previous
+                  </button>
+                  <span style={{ fontSize: "0.875rem", color: "var(--text-muted)" }}>
+                    Page {page + 1} of {totalPages}
+                  </span>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+                    disabled={page >= totalPages - 1}
+                    className="btn btn-secondary"
+                    style={{ opacity: page >= totalPages - 1 ? 0.4 : 1, cursor: page >= totalPages - 1 ? "not-allowed" : "pointer" }}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
 
       <Footer />
     </div>
+  );
+}
+
+export default function BrowsePage() {
+  return (
+    <Suspense
+      fallback={
+        <div style={{ minHeight: "100vh", position: "relative" }}>
+          <main style={{ paddingTop: "8rem", paddingBottom: "4rem", paddingLeft: "1rem", paddingRight: "1rem" }}>
+            <div style={{ maxWidth: "80rem", margin: "0 auto" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: "1rem" }}>
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className="glass-panel" style={{ height: "16rem", animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }} />
+                ))}
+              </div>
+            </div>
+          </main>
+        </div>
+      }
+    >
+      <BrowseContent />
+    </Suspense>
   );
 }

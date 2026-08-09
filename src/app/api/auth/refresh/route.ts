@@ -26,7 +26,14 @@ export async function POST() {
     return NextResponse.json({ error: 'Refresh failed' }, { status: 401 });
   }
 
-  const data = await backendRes.json() as { jwt_token?: string; refresh_token?: string };
+  const envelope = await backendRes.json() as {
+    success?: boolean;
+    data?: { jwt_token?: string; refresh_token?: string };
+    jwt_token?: string;
+    refresh_token?: string;
+  };
+  // Unwrap the backend response envelope if present
+  const data = envelope.data ?? envelope;
 
   if (!data.jwt_token) {
     return NextResponse.json({ error: 'Invalid refresh response' }, { status: 502 });

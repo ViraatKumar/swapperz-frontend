@@ -9,9 +9,11 @@ import PasswordInput from '@/components/ui/PasswordInput';
 import Divider from '@/components/ui/Divider';
 import GoogleButton from '@/components/ui/GoogleButton';
 import { login, AuthError } from '@/lib/api/Auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { checkAuth } = useAuth();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -23,6 +25,7 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(username, password);
+      await checkAuth();
       router.push('/browse');
     } catch (err) {
       setError(err instanceof AuthError ? err.message : 'Something went wrong.');
@@ -32,58 +35,62 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold mb-1.5">Welcome back</h1>
-        <p className="text-zinc-400 text-sm">Sign in to your SwappingDudes account</p>
-      </div>
+    <div className="flex-center" style={{ minHeight: '100vh', padding: 'var(--spacing-4)' }}>
+      <div className="glass-panel animate-in" style={{ width: '100%', maxWidth: '440px', padding: 'var(--spacing-8)' }}>
+        <div style={{ marginBottom: 'var(--spacing-6)', textAlign: 'center' }}>
+          <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>
+            <span className="text-gradient">Welcome back</span>
+          </h1>
+          <p style={{ color: 'var(--text-secondary)' }}>Sign in to your SwappingDudes account</p>
+        </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <Input
-          label="Username"
-          type="text"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="YourGamerTag"
-          required
-          autoComplete="username"
-        />
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-2)' }}>
+          <Input
+            label="Username"
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="YourGamerTag"
+            required
+            autoComplete="username"
+          />
 
-        <PasswordInput
-          label="Password"
-          hint={
-            <Link href="/forgot-password" className="text-violet-400 hover:text-violet-300 transition-colors">
-              Forgot password?
+          <PasswordInput
+            label="Password"
+            hint={
+              <Link href="/forgot-password" style={{ color: 'var(--brand-primary)', textDecoration: 'none' }}>
+                Forgot password?
+              </Link>
+            }
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+            required
+            autoComplete="current-password"
+          />
+
+          {error && (
+            <p className="error-text" style={{ padding: '0.5rem', background: 'rgba(255,59,48,0.1)', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(255,59,48,0.2)' }}>
+              {error}
+            </p>
+          )}
+
+          <Button type="submit" size="lg" loading={isLoading} style={{ marginTop: 'var(--spacing-4)' }}>
+            {isLoading ? 'Signing in…' : 'Sign In'}
+          </Button>
+        </form>
+
+        <Divider />
+        <GoogleButton />
+
+        <div style={{ marginTop: 'var(--spacing-6)', paddingTop: 'var(--spacing-4)', borderTop: '1px solid var(--glass-border)', textAlign: 'center' }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" style={{ color: 'var(--brand-primary)', fontWeight: 600, textDecoration: 'none' }}>
+              Create one free
             </Link>
-          }
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="••••••••"
-          required
-          autoComplete="current-password"
-        />
-
-        {error && (
-          <p className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-2.5">
-            {error}
           </p>
-        )}
-
-        <Button type="submit" size="lg" loading={isLoading} className="mt-1">
-          {isLoading ? 'Signing in…' : 'Sign In'}
-        </Button>
-      </form>
-
-      <Divider />
-      <GoogleButton />
-
-      <div className="pt-2 border-t border-zinc-800 text-center">
-        <p className="text-zinc-500 text-sm">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="text-violet-400 hover:text-violet-300 font-medium transition-colors">
-            Create one free
-          </Link>
-        </p>
+        </div>
       </div>
     </div>
   );

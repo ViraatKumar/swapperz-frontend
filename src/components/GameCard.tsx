@@ -2,40 +2,39 @@ import Link from 'next/link';
 import { GameListing } from '@/lib/mockData';
 
 const platformColors: Record<string, string> = {
-  PS5: 'bg-blue-600',
-  PS4: 'bg-blue-500',
-  'Xbox Series X': 'bg-green-700',
-  'Xbox One': 'bg-green-600',
-  'Nintendo Switch': 'bg-red-600',
-  PC: 'bg-purple-600',
+  PS5: 'var(--brand-primary)',
+  PS4: '#3b82f6',
+  'Xbox Series X': '#16a34a',
+  'Xbox One': '#22c55e',
+  'Nintendo Switch': '#ef4444',
+  PC: '#a855f7',
 };
 
-const typeStyles: Record<string, string> = {
-  trade: 'bg-violet-500/20 text-violet-300 border border-violet-500/30',
-  rent: 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
-  sell: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+const typeStyles: Record<string, React.CSSProperties> = {
+  trade: { backgroundColor: 'rgba(0, 255, 255, 0.1)', color: 'var(--brand-primary)', border: '1px solid rgba(0, 255, 255, 0.2)' },
+  rent: { backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#fcd34d', border: '1px solid rgba(245, 158, 11, 0.2)' },
+  sell: { backgroundColor: 'rgba(16, 185, 129, 0.1)', color: '#6ee7b7', border: '1px solid rgba(16, 185, 129, 0.2)' },
 };
 
 const conditionColors: Record<string, string> = {
-  'Like New': 'text-emerald-400',
-  Good: 'text-amber-400',
-  Fair: 'text-orange-400',
+  'Like New': '#34c759',
+  Good: '#ffcc00',
+  Fair: '#ff9500',
 };
 
-// Full class strings so Tailwind picks them up at build time
 const boxArtGradients: Record<string, string> = {
-  red: 'from-red-900 to-rose-950',
-  yellow: 'from-yellow-800 to-emerald-950',
-  amber: 'from-amber-900 to-yellow-950',
-  blue: 'from-blue-900 to-indigo-950',
-  orange: 'from-orange-800 to-sky-950',
-  purple: 'from-purple-900 to-violet-950',
-  green: 'from-green-900 to-teal-950',
-  rose: 'from-rose-800 to-pink-950',
-  cyan: 'from-cyan-900 to-blue-950',
-  indigo: 'from-indigo-900 to-slate-950',
-  emerald: 'from-emerald-900 to-green-950',
-  slate: 'from-slate-700 to-zinc-900',
+  red: 'linear-gradient(135deg, #7f1d1d, #4c0519)',
+  yellow: 'linear-gradient(135deg, #854d0e, #022c22)',
+  amber: 'linear-gradient(135deg, #78350f, #422006)',
+  blue: 'linear-gradient(135deg, #1e3a8a, #1e1b4b)',
+  orange: 'linear-gradient(135deg, #9a3412, #082f49)',
+  purple: 'linear-gradient(135deg, #581c87, #2e1065)',
+  green: 'linear-gradient(135deg, #14532d, #042f2e)',
+  rose: 'linear-gradient(135deg, #9f1239, #4c0519)',
+  cyan: 'linear-gradient(135deg, #164e63, #172554)',
+  indigo: 'linear-gradient(135deg, #312e81, #0f172a)',
+  emerald: 'linear-gradient(135deg, #064e3b, #022c22)',
+  slate: 'linear-gradient(135deg, #334155, #18181b)',
 };
 
 interface Props {
@@ -43,7 +42,7 @@ interface Props {
 }
 
 export default function GameCard({ listing }: Props) {
-  const gradient = boxArtGradients[listing.colorKey] ?? 'from-zinc-800 to-zinc-900';
+  const gradient = boxArtGradients[listing.colorKey] ?? 'linear-gradient(135deg, #27272a, #18181b)';
   const primaryPrice = listing.sellPrice
     ? `$${listing.sellPrice}`
     : listing.rentPerWeek
@@ -53,41 +52,42 @@ export default function GameCard({ listing }: Props) {
   return (
     <Link
       href={`/listing/${listing.id}`}
-      className="group bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-zinc-700 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/40 flex flex-col"
+      className="glass-panel"
+      style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', textDecoration: 'none', transition: 'all 0.2s', padding: 0 }}
     >
       {/* Box Art */}
-      <div className={`h-36 bg-gradient-to-br ${gradient} relative flex items-end justify-between p-3`}>
+      <div style={{ height: '9rem', background: gradient, position: 'relative', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', padding: '0.75rem' }}>
         <span
-          className={`text-xs font-semibold px-2 py-0.5 rounded-md text-white ${platformColors[listing.platform] ?? 'bg-zinc-700'}`}
+          style={{ fontSize: '0.75rem', fontWeight: 600, padding: '0.125rem 0.5rem', borderRadius: '0.375rem', color: '#fff', backgroundColor: platformColors[listing.platform] ?? '#3f3f46' }}
         >
           {listing.platform}
         </span>
         {primaryPrice && (
-          <span className="text-sm font-bold text-white bg-black/40 backdrop-blur-sm px-2.5 py-0.5 rounded-lg">
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#fff', backgroundColor: 'rgba(0,0,0,0.4)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)', padding: '0.125rem 0.625rem', borderRadius: '0.5rem' }}>
             {primaryPrice}
           </span>
         )}
       </div>
 
       {/* Info */}
-      <div className="p-4 flex flex-col flex-1">
-        <h3 className="font-semibold text-zinc-50 mb-0.5 group-hover:text-violet-300 transition-colors line-clamp-1 text-sm">
+      <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <h3 style={{ fontWeight: 600, color: 'var(--text-primary)', marginBottom: '0.125rem', fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {listing.title}
         </h3>
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs text-zinc-500">{listing.genre}</span>
-          <span className="text-zinc-700">·</span>
-          <span className={`text-xs font-medium ${conditionColors[listing.condition]}`}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{listing.genre}</span>
+          <span style={{ color: 'var(--glass-border)' }}>·</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: 500, color: conditionColors[listing.condition] }}>
             {listing.condition}
           </span>
         </div>
 
         {/* Type badges */}
-        <div className="flex flex-wrap gap-1.5 mt-auto">
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginTop: 'auto' }}>
           {listing.types.map((type) => (
             <span
               key={type}
-              className={`text-xs font-medium px-2 py-0.5 rounded-full capitalize ${typeStyles[type]}`}
+              style={{ fontSize: '0.75rem', fontWeight: 500, padding: '0.125rem 0.5rem', borderRadius: '9999px', textTransform: 'capitalize', ...typeStyles[type] }}
             >
               {type}
             </span>
@@ -95,7 +95,7 @@ export default function GameCard({ listing }: Props) {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between mt-3 pt-3 border-t border-zinc-800 text-xs text-zinc-500">
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '0.75rem', paddingTop: '0.75rem', borderTop: '1px solid var(--glass-border)', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
           <span>{listing.location}</span>
           <span>{listing.postedDaysAgo === 0 ? 'Today' : `${listing.postedDaysAgo}d ago`}</span>
         </div>

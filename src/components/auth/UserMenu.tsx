@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { getUserDetails } from '@/lib/api/Users';
 import { logout } from '@/lib/api/Auth';
 import type { UserDetails } from '@/types';
+import CopyableText from '../ui/CopyableText';
 
 interface UserMenuProps {
   username: string;
@@ -31,50 +33,40 @@ function extractLabel(obj: Record<string, unknown>): string | null {
 }
 
 /** Render a single value into a React node */
-function renderValue(value: unknown): React.ReactNode {
+function renderValue(value: unknown): string {
   if (value === null || value === undefined) {
-    return <span className="text-zinc-500">—</span>;
+    return "-"
   }
 
-  if (Array.isArray(value)) {
-    // Check if it is an array of objects that can yield badges
-    const allObjects = value.every(
-      (item) => typeof item === 'object' && item !== null && !Array.isArray(item)
-    );
-    if (allObjects && value.length > 0) {
-      const labels = (value as Record<string, unknown>[]).map(
-        (item, idx) => extractLabel(item) ?? `item ${idx + 1}`
-      );
-      return (
-        <span className="flex flex-wrap gap-1">
-          {labels.map((label) => (
-            <span
-              key={label}
-              className="bg-zinc-800 text-zinc-300 text-xs px-2 py-0.5 rounded-full"
-            >
-              {label}
-            </span>
-          ))}
-        </span>
-      );
-    }
-    // Primitive array — join
-    return (
-      <span className="text-sm text-zinc-200 truncate">
-        {(value as unknown[]).join(', ')}
-      </span>
-    );
-  }
+  // if (Array.isArray(value)) {
+  //   // Check if it is an array of objects that can yield badges
+  //   const allObjects = value.every(
+  //     (item) => typeof item === 'object' && item !== null && !Array.isArray(item)
+  //   );
+  //   if (allObjects && value.length > 0) {
+  //     const labels = (value as Record<string, unknown>[]).map(
+  //       (item, idx) => extractLabel(item) ?? `item ${idx + 1}`
+  //     );
+  //     return (
+  //       <span className="flex flex-wrap gap-1">
+  //         {labels.map((label) => (
+  //           <span
+  //             key={label}
+  //             className="bg-zinc-800 text-zinc-300 text-xs px-2 py-0.5 rounded-full"
+  //           >
+  //             {label}
+  //           </span>
+  //         ))}
+  //       </span>
+  //     );
+  //   }
+  // }
 
   if (typeof value === 'object') {
-    return (
-      <span className="text-sm text-zinc-200 truncate font-mono text-xs">
-        {JSON.stringify(value)}
-      </span>
-    );
+    return JSON.stringify(value);
   }
 
-  return <span className="text-sm text-zinc-200 truncate">{String(value)}</span>;
+  return String(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -238,11 +230,33 @@ export default function UserMenu({ username }: UserMenuProps) {
                     <span className="text-xs text-zinc-500 uppercase tracking-wide">
                       {formatKey(key)}
                     </span>
-                    <div className="text-sm text-zinc-200 min-w-0">{renderValue(value)}</div>
+                    <div className="text-sm text-zinc-200 min-w-0"><CopyableText value={renderValue(value)} /></div>
                   </div>
                 ))}
             </div>
           )}
+
+          <div className="border-t border-zinc-800" />
+
+          {/* Quick links */}
+          <div className="px-2 py-2 flex flex-col gap-0.5">
+            {[
+              { href: '/profile', label: 'Profile & Settings' },
+              { href: '/my-listings', label: 'My Listings' },
+              { href: '/trades', label: 'Trades' },
+              { href: '/rentals', label: 'Rentals' },
+              { href: '/wishlist', label: 'Wishlist' },
+            ].map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setIsOpen(false)}
+                className="flex items-center px-3 py-2 rounded-xl text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition-colors"
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
 
           <div className="border-t border-zinc-800" />
 

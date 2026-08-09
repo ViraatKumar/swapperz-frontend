@@ -10,16 +10,11 @@ interface GameSearchProps {
   value?: string; // display name of currently selected game
 }
 
-function releaseYear(timestamp: number | null): string {
-  if (!timestamp) return '';
-  return new Date(timestamp * 1000).getFullYear().toString();
-}
-
 function SearchSpinner() {
   return (
-    <svg className="w-4 h-4 animate-spin text-zinc-400 shrink-0" fill="none" viewBox="0 0 24 24">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+    <svg className="animate-spin shrink-0" style={{ width: '1rem', height: '1rem', color: 'var(--text-muted)' }} fill="none" viewBox="0 0 24 24">
+      <circle style={{ opacity: 0.25 }} cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+      <path style={{ opacity: 0.75 }} fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
     </svg>
   );
 }
@@ -63,16 +58,16 @@ export default function GameSearch({ onSelect, value }: GameSearchProps) {
 
   const runSearch = useCallback(async (q: string) => {
     setIsLoading(true);
-    setHasSearched(false);
+    // Do NOT clear results here — keeps the previous list visible (dimmed)
+    // during refetch so the dropdown never flashes empty.
+    setShowDropdown(true);
     try {
       const games = await searchGames(q);
       setResults(games);
       setHasSearched(true);
-      setShowDropdown(true);
     } catch {
       setResults([]);
       setHasSearched(true);
-      setShowDropdown(true);
     } finally {
       setIsLoading(false);
     }
@@ -88,6 +83,7 @@ export default function GameSearch({ onSelect, value }: GameSearchProps) {
       setShowDropdown(false);
       setResults([]);
       setHasSearched(false);
+      setIsLoading(false);
       return;
     }
 
@@ -108,56 +104,144 @@ export default function GameSearch({ onSelect, value }: GameSearchProps) {
       ? 'Type at least 4 characters to search'
       : undefined;
 
+  const showDropdownContent = showDropdown && query.length >= 4;
+
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} style={{ position: 'relative' }}>
       <Input
         label="Search for a game"
         value={query}
         onChange={handleChange}
         onFocus={() => {
-          if (results.length > 0) setShowDropdown(true);
+          if (results.length > 0 && query.length >= 4) setShowDropdown(true);
         }}
         placeholder="e.g. Elden Ring"
         autoComplete="off"
         hint={
           hintText ? (
-            <span className="text-zinc-500">{hintText}</span>
+            <span style={{ color: 'var(--text-muted)' }}>{hintText}</span>
           ) : undefined
         }
         suffix={isLoading ? <SearchSpinner /> : undefined}
       />
 
-      {showDropdown && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1.5 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-xl">
-          {results.length > 0 ? (
-            <ul role="listbox" aria-label="Game search results">
-              {results.map((game) => {
-                const year = releaseYear(game.first_release_date);
-                return (
-                  <li key={game.id} role="option" aria-selected={false}>
-                    <button
-                      type="button"
-                      className="w-full text-left px-4 py-3 hover:bg-zinc-800 transition-colors flex items-center justify-between gap-3 group"
-                      onClick={() => handleSelect(game)}
+      {showDropdownContent && (
+        <div
+          className="game-search-dropdown"
+          style={{
+            position: 'absolute',
+            zIndex: 100,
+            top: '100%',
+            left: 0,
+            right: 0,
+            marginTop: '0.375rem',
+            overflow: 'hidden',
+            // Solid, opaque dark surface — no bleed-through from form below.
+            background: 'var(--vault-bg-elev-2, #12141c)',
+            border: '1px solid var(--vault-line-strong, rgba(255,255,255,0.12))',
+            borderRadius: 'var(--r-md, 12px)',
+            boxShadow: '0 20px 40px -12px rgba(0,0,0,0.85), 0 8px 16px -8px rgba(0,0,0,0.6)',
+          }}
+        >
+          {/* Loading skeleton — only when we have no prior results to keep visible */}
+          {isLoading && results.length === 0 ? (
+            <div style={{ padding: '0.5rem' }}>
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="skeleton"
+                  style={{
+                    height: 40,
+                    borderRadius: 'var(--r-sm, 8px)',
+                    marginBottom: i < 2 ? 6 : 0,
+                  }}
+                />
+              ))}
+            </div>
+          ) : results.length > 0 ? (
+            <ul
+              role="listbox"
+              aria-label="Game search results"
+              aria-busy={isLoading}
+              style={{
+                listStyle: 'none',
+                margin: 0,
+                padding: 0,
+                // Dim while refetching — old results stay in place so the
+                // dropdown never "resets" during a live search.
+                opacity: isLoading ? 0.55 : 1,
+                transition: 'opacity 180ms var(--ease-out, ease-out)',
+              }}
+            >
+              {results.map((game) => (
+                <li key={game.id} role="option" aria-selected={false}>
+                  <button
+                    type="button"
+                    className="game-search-item"
+                    style={{
+                      width: '100%',
+                      textAlign: 'left',
+                      padding: '0.625rem 0.875rem',
+                      background: 'transparent',
+                      border: 'none',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.75rem',
+                      color: 'var(--vault-text, #f5f5f7)',
+                      fontSize: '0.875rem',
+                      fontWeight: 500,
+                      transition: 'background 140ms ease-out, color 140ms ease-out',
+                    }}
+                    onClick={() => handleSelect(game)}
+                  >
+                    <span
+                      style={{
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
                     >
-                      <span className="text-sm text-zinc-100 group-hover:text-white font-medium truncate">
-                        {game.name}
-                      </span>
-                      {year && (
-                        <span className="text-xs text-zinc-500 shrink-0">{year}</span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
+                      {game.name}
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
           ) : hasSearched ? (
-            <div className="px-4 py-3 text-sm text-zinc-500 text-center">
+            <div
+              style={{
+                padding: '0.875rem 1rem',
+                fontSize: '0.875rem',
+                color: 'var(--vault-text-dim, #a1a1aa)',
+                textAlign: 'center',
+              }}
+            >
               No games found for &ldquo;{query}&rdquo;
             </div>
           ) : null}
         </div>
       )}
+
+      <style>{`
+        .game-search-dropdown {
+          animation: gameSearchDropdownIn 160ms var(--ease-out, cubic-bezier(0.16,1,0.3,1)) both;
+          transform-origin: top center;
+        }
+        @keyframes gameSearchDropdownIn {
+          from { opacity: 0; transform: translateY(-4px) scale(0.99); }
+          to   { opacity: 1; transform: translateY(0)    scale(1); }
+        }
+        .game-search-item:hover,
+        .game-search-item:focus-visible {
+          background: rgba(167, 139, 250, 0.12);
+          color: var(--vault-accent, #a78bfa);
+          outline: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .game-search-dropdown { animation: none; }
+        }
+      `}</style>
     </div>
   );
 }

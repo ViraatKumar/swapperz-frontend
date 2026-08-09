@@ -1,7 +1,16 @@
 import { cookies } from 'next/headers';
-import { UserDetails } from '@/types';
+import { UserDetails, PublicProfile } from '@/types';
+import EditProfileForm from './EditProfileForm';
+import MatrixToggle from './MatrixToggle';
 
 const BACKEND_URL = process.env.BACKEND_URL ?? 'http://localhost:5001';
+
+function unwrapEnvelope<T>(json: unknown): T {
+  if (json !== null && typeof json === 'object' && 'data' in (json as object)) {
+    return (json as { data: T }).data;
+  }
+  return json as T;
+}
 
 async function fetchUserDetails(token: string): Promise<UserDetails> {
   const res = await fetch(`${BACKEND_URL}/user/v1/user-details`, {
@@ -11,31 +20,47 @@ async function fetchUserDetails(token: string): Promise<UserDetails> {
   if (!res.ok) {
     throw new Error(`Failed to fetch user details: ${res.status}`);
   }
-  const data = (await res.json()) as { payload: UserDetails };
-  return data.payload;
+  return unwrapEnvelope<UserDetails>(await res.json());
+}
+
+async function fetchPublicProfile(token: string): Promise<PublicProfile | null> {
+  try {
+    const res = await fetch(`${BACKEND_URL}/user/v1/`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return unwrapEnvelope<PublicProfile>(await res.json());
+  } catch {
+    return null;
+  }
 }
 
 export default async function ProfilePage() {
   const token = (await cookies()).get('auth_token')?.value ?? '';
   let user: UserDetails | null = null;
+  let profile: PublicProfile | null = null;
   let fetchError = '';
 
   try {
     user = await fetchUserDetails(token);
+    profile = await fetchPublicProfile(token);
   } catch {
     fetchError = 'Unable to load profile. Please try again later.';
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold">My Profile</h1>
-        <p className="text-zinc-400 text-sm mt-1">Manage your account details</p>
+        <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>
+          <span className="text-gradient">My Profile</span>
+        </h1>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '0.25rem' }}>Manage your account details</p>
       </div>
 
       {fetchError && (
-        <div className="text-sm text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
+        <div className="error-text" style={{ padding: '0.75rem 1rem', background: 'rgba(255,59,48,0.1)', borderRadius: 'var(--radius-md)', border: '1px solid rgba(255,59,48,0.2)' }}>
           {fetchError}
         </div>
       )}
@@ -43,86 +68,64 @@ export default async function ProfilePage() {
       {user && (
         <>
           {/* Avatar + Name section */}
-          <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-violet-600 flex items-center justify-center text-white font-bold text-2xl shrink-0">
+          <div className="glass-panel" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', padding: '1.5rem' }}>
+            <div style={{ width: '4rem', height: '4rem', borderRadius: '1rem', backgroundColor: 'var(--brand-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-primary)', fontWeight: 'bold', fontSize: '1.5rem', flexShrink: 0, boxShadow: '0 4px 20px rgba(0,255,255,0.2)' }}>
               {user.username.charAt(0).toUpperCase()}
             </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xl font-semibold">{user.username}</span>
-                {user.role.map((r) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '1.25rem', fontWeight: 600 }}>{user.username}</span>
+                {user.role?.map((r) => (
                   <span
                     key={r.id}
-                    className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-400 text-xs font-medium"
+                    style={{ display: 'inline-flex', alignItems: 'center', padding: '0.125rem 0.5rem', borderRadius: '0.375rem', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--glass-border)', color: 'var(--brand-secondary)', fontSize: '0.75rem', fontWeight: 500 }}
                   >
                     {r.role}
                   </span>
                 ))}
               </div>
-              <span className="text-zinc-500 text-sm">{user.email}</span>
+              <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>{user.email}</span>
             </div>
           </div>
 
           {/* Details card */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-zinc-800">
-              <h2 className="text-sm font-semibold text-zinc-300">Account Details</h2>
+          <div className="glass-panel" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-surface-hover)' }}>
+              <h2 style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Account Details</h2>
             </div>
-            <dl className="divide-y divide-zinc-800">
-              <div className="px-5 py-4 flex items-center justify-between gap-4">
-                <dt className="text-sm text-zinc-500 shrink-0 w-32">Username</dt>
-                <dd className="text-sm text-zinc-100 font-medium text-right">{user.username}</dd>
+            <dl style={{ display: 'flex', flexDirection: 'column' }}>
+              <div style={{ padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid var(--glass-border)' }}>
+                <dt style={{ fontSize: '0.875rem', color: 'var(--text-muted)', flexShrink: 0, width: '8rem' }}>Username</dt>
+                <dd style={{ fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500, textAlign: 'right' }}>{user.username}</dd>
               </div>
-              <div className="px-5 py-4 flex items-center justify-between gap-4">
-                <dt className="text-sm text-zinc-500 shrink-0 w-32">Email</dt>
-                <dd className="text-sm text-zinc-100 font-medium text-right">{user.email}</dd>
+              <div style={{ padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', borderBottom: '1px solid var(--glass-border)' }}>
+                <dt style={{ fontSize: '0.875rem', color: 'var(--text-muted)', flexShrink: 0, width: '8rem' }}>Email</dt>
+                <dd style={{ fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500, textAlign: 'right' }}>{user.email}</dd>
               </div>
-              <div className="px-5 py-4 flex items-center justify-between gap-4">
-                <dt className="text-sm text-zinc-500 shrink-0 w-32">Phone</dt>
-                <dd className="text-sm text-right">
-                  {user.phone_no ? (
-                    <span className="text-zinc-100 font-medium">{user.phone_no}</span>
+              <div style={{ padding: '1rem 1.25rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
+                <dt style={{ fontSize: '0.875rem', color: 'var(--text-muted)', flexShrink: 0, width: '8rem' }}>Phone</dt>
+                <dd style={{ fontSize: '0.875rem', textAlign: 'right' }}>
+                  {user.phone_number ? (
+                    <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{user.phone_number}</span>
                   ) : (
-                    <span className="text-zinc-600 italic">Not set</span>
+                    <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>Not set</span>
                   )}
                 </dd>
               </div>
-              <div className="px-5 py-4 flex items-center justify-between gap-4">
-                <dt className="text-sm text-zinc-500 shrink-0 w-32">Role</dt>
-                <dd className="text-sm text-right flex flex-wrap gap-1 justify-end">
-                  {user.role.map((r) => (
-                    <span
-                      key={r.id}
-                      className="inline-flex items-center px-2 py-0.5 rounded-md bg-zinc-800 border border-zinc-700 text-zinc-400 text-xs font-medium"
-                    >
-                      {r.role}
-                    </span>
-                  ))}
-                </dd>
+              <div style={{ borderTop: '1px solid var(--glass-border)' }}>
+                <MatrixToggle />
               </div>
             </dl>
           </div>
 
-          {/* Edit section */}
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl px-5 py-4">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-sm font-semibold text-zinc-300">Edit Profile</h2>
-                <p className="text-xs text-zinc-600 mt-0.5">Update your personal information</p>
-              </div>
-              <div className="relative group">
-                <button
-                  type="button"
-                  disabled
-                  className="py-2 px-4 text-xs rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-600 font-medium disabled:cursor-not-allowed"
-                >
-                  Edit Profile
-                </button>
-                {/* Tooltip */}
-                <div className="absolute bottom-full right-0 mb-2 px-2.5 py-1.5 bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-zinc-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                  Coming soon
-                </div>
-              </div>
+          {/* Edit Profile section */}
+          <div className="glass-panel" style={{ overflow: 'hidden' }}>
+            <div style={{ padding: '1rem 1.25rem', borderBottom: '1px solid var(--glass-border)', backgroundColor: 'var(--bg-surface-hover)' }}>
+              <h2 style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Edit Profile</h2>
+              <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.125rem' }}>Update your public information</p>
+            </div>
+            <div style={{ padding: '1.25rem' }}>
+              <EditProfileForm defaultValues={profile} />
             </div>
           </div>
         </>
